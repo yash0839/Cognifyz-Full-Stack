@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Successful</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 50px 15px;
+        }
+
+        .card {
+            max-width: 450px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #16a34a;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            color: #4f46e5;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+
+        <h1>Registration Successful!</h1>
+
+        <p>Welcome, <strong><%= name %></strong></p>
+
+        <p>Email: <%= email %></p>
+
+        <p>Age: <%= age %></p>
+
+        <p>Your information has been stored temporarily.</p>
+
+        <a href="/">Register Another User</a>
+
+    </div>
+
+</body>
+</html>

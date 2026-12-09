@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cognifyz - Advanced Registration</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 450px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e293b;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        input:focus {
+            outline: 2px solid #6366f1;
+            border-color: transparent;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 13px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #3730a3;
+        }
+
+        .error {
+            color: #dc2626;
+            background: #fee2e2;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        .hint {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Student Registration</h1>
+
+        <p class="subtitle">
+            Cognifyz Full Stack Development - Task 2
+        </p>
+
+        <form action="/register" method="POST" onsubmit="return validateForm()">
+
+            <label>Full Name</label>
+            <input type="text" id="name" name="name" placeholder="Enter your full name"
+                value="<%= oldData.name || '' %>">
+
+            <label>Email Address</label>
+            <input type="email" id="email" name="email" placeholder="Enter your email"
+                value="<%= oldData.email || '' %>">
+
+            <label>Password</label>
+            <input type="password" id="password" name="password" placeholder="Create password">
+
+            <p class="hint">
+                Minimum 8 characters, uppercase, lowercase,
+                number and special character.
+            </p>
+
+            <label>Confirm Password</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm your password">
+
+            <label>Age</label>
+            <input type="number" id="age" name="age" placeholder="Enter your age" value="<%= oldData.age || '' %>">
+
+            <button type="submit">
+                Register Now
+            </button>
+
+        </form>
+
+        <% if (error) { %>
+            <div class="error">
+                <%= error %>
+            </div>
+            <% } %>
+
+    </div>
+
+    <script>
+        // Client-side form validation
+        function validateForm() {
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            const confirmPassword =
+                document.getElementById("confirmPassword").value;
+            const age = Number(document.getElementById("age").value);
+
+            if (!name || !email || !password ||
+                !confirmPassword || !document.getElementById("age").value) {
+
+                alert("Please fill in all fields.");
+                return false;
+            }
+
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!emailPattern.test(email)) {
+                alert("Please enter a valid email address.");
+                return false;
+            }
+
+            const passwordPattern =
+                /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+
+            if (!passwordPattern.test(password)) {
+                alert("Password must have 8 characters, uppercase, lowercase, number and special character.");
+                return false;
+            }
+
+            if (password !== confirmPassword) {
+                alert("Passwords do not match.");
+                return false;
+            }
+
+            if (!Number.isInteger(age) || age < 18 || age > 100) {
+                alert("Age must be between 18 and 100.");
+                return false;
+            }
+
+            return true;
+        }
+    </script>
+
+</body>
+
+</html>
