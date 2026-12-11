@@ -10,10 +10,8 @@ app.set("view engine", "ejs");
 
 app.use(express.urlencoded({ extended: true }));
 
-// Temporary server-side storage
 const users = [];
 
-// Display registration form
 app.get("/", (req, res) => {
     res.render("index", {
         error: "",
@@ -103,12 +101,10 @@ app.post("/register", (req, res) => {
     });
 });
 
-// Display temporary stored users (for testing)
 app.get("/users", (req, res) => {
     res.json(users);
 });
 
-// Start server
 app.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}`);
 });
