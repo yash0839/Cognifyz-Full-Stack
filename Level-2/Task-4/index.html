@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Registration | Cognifyz</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <h2>Smart<span>Register</span></h2>
+    <div>
+      <a href="index.html">Register</a>
+      <a href="pages/login.html">Login</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="form-card">
+      <h1>Create Your Account</h1>
+      <p class="subtitle">Join us and start your journey.</p>
+
+      <form id="registerForm">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="Enter your full name" required>
+        <small class="error" id="nameError"></small>
+
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="Enter your email" required>
+        <small class="error" id="emailError"></small>
+
+        <label for="password">Password</label>
+        <div class="password-wrapper">
+          <input type="password" id="password" placeholder="Create a strong password" required>
+          <button type="button" id="togglePassword">Show</button>
+        </div>
+
+        <div class="strength-track">
+          <div id="strengthBar"></div>
+        </div>
+        <small id="strengthText">Password strength: Not entered</small>
+        <ul class="rules">
+          <li id="upper">At least one uppercase letter</li>
+          <li id="lower">At least one lowercase letter</li>
+          <li id="number">At least one number</li>
+          <li id="special">At least one special character</li>
+          <li id="length">At least 8 characters</li>
+        </ul>
+        <small class="error" id="passwordError"></small>
+
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword" placeholder="Confirm your password" required>
+        <small class="error" id="confirmError"></small>
+
+        <label for="interest">Add Your Interests</label>
+        <div class="interest-input">
+          <input type="text" id="interest" placeholder="Example: Web Development">
+          <button type="button" id="addInterest">Add</button>
+        </div>
+        <ul id="interestList"></ul>
+
+        <label class="terms">
+          <input type="checkbox" id="terms">
+          I agree to the terms and conditions.
+        </label>
+        <small class="error" id="termsError"></small>
+
+        <button type="submit" class="submit-btn">Create Account</button>
+        <p id="successMessage" class="success"></p>
+
+        <p class="bottom-text">
+          Already registered? <a href="pages/login.html">Login here</a>
+        </p>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

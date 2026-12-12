@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Smart Register</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <h2>Smart<span>Register</span></h2>
+    <button id="logoutBtn" class="logout-btn">Logout</button>
+  </nav>
+
+  <main class="container">
+    <section class="form-card dashboard-card">
+      <h1 id="welcomeMessage">Welcome!</h1>
+      <p class="subtitle">You have successfully logged in.</p>
+
+      <div class="dashboard-info">
+        <h3>Account Information</h3>
+        <p><strong>Name:</strong> <span id="userName"></span></p>
+        <p><strong>Email:</strong> <span id="userEmail"></span></p>
+      </div>
+
+      <p class="success">Your dashboard is ready!</p>
+    </section>
+  </main>
+
+  <script src="../js/dashboard.js"></script>
+</body>
+</html>
