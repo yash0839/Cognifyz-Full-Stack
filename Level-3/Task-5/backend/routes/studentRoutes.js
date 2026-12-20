@@ -1,6 +1,9 @@
 const express = require("express");
 const router = express.Router();
 
+const protect = require("../middleware/authMiddleware");
+
+
 const {
     getStudents,
     getStudentById,
@@ -8,6 +11,9 @@ const {
     updateStudent,
     deleteStudent
 } = require("../controllers/studentRoutes");
+
+router.use(protect);
+
 
 router.get("/", getStudents);
 router.get("/:id", getStudentById);

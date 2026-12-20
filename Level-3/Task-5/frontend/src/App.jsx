@@ -1,8 +1,24 @@
+
 import { useEffect, useState } from "react";
 
-const API_URL = "http://localhost:5000/api/students";
+const API_URL = "http://localhost:5000/api";
 
 function App() {
+  const [token, setToken] = useState(
+    localStorage.getItem("token")
+  );
+
+  const [user, setUser] = useState(
+    JSON.parse(localStorage.getItem("user") || "null")
+  );
+
+  const [authMode, setAuthMode] = useState("login");
+  const [authForm, setAuthForm] = useState({
+    name: "",
+    email: "",
+    password: ""
+  });
+
   const [students, setStudents] = useState([]);
   const [form, setForm] = useState({
     name: "",
@@ -10,32 +26,126 @@ function App() {
     course: "",
     city: ""
   });
+
   const [editingId, setEditingId] = useState(null);
   const [search, setSearch] = useState("");
   const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
-  // Fetch students from backend
-  const fetchStudents = async () => {
+  // API request helper
+  const apiRequest = async (endpoint, options = {}, authToken = token) => {
+    const response = await fetch(`${API_URL}${endpoint}`, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(authToken
+          ? { Authorization: `Bearer ${authToken}` }
+          : {}),
+        ...options.headers
+      }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Request failed");
+    }
+
+    return result;
+  };
+
+  // Login and Register
+  const handleAuth = async (event) => {
+    event.preventDefault();
+    setMessage("");
+
     try {
-      const response = await fetch(API_URL);
-      const result = await response.json();
+      const endpoint =
+        authMode === "login" ? "/auth/login" : "/auth/register";
 
-      if (!response.ok) throw new Error(result.message);
+      const result = await apiRequest(
+        endpoint,
+        {
+          method: "POST",
+          body: JSON.stringify(authForm)
+        },
+        null
+      );
 
-      setStudents(result.data);
+      if (authMode === "register") {
+        setMessage("Registration successful! Please login.");
+        setAuthMode("login");
+        setAuthForm({
+          name: "",
+          email: authForm.email,
+          password: ""
+        });
+        return;
+      }
+
+      localStorage.setItem("token", result.token);
+      localStorage.setItem("user", JSON.stringify(result.user));
+
+      setToken(result.token);
+      setUser(result.user);
+      setAuthForm({ name: "", email: "", password: "" });
+      setMessage("Login successful!");
+
     } catch (error) {
-      setMessage("Unable to connect to backend: " + error.message);
+      setMessage(error.message);
+    }
+  };
+
+  // Logout
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+
+    setToken(null);
+    setUser(null);
+    setStudents([]);
+    setMessage("Logged out successfully.");
+  };
+
+  // Fetch students
+  const fetchStudents = async () => {
+    if (!token) return;
+
+    setLoading(true);
+
+    try {
+      const result = await apiRequest("/students");
+      setStudents(result.data || []);
+      setMessage("");
+    } catch (error) {
+      setMessage(error.message);
+
+      if (
+        error.message.toLowerCase().includes("token") ||
+        error.message.toLowerCase().includes("authorized")
+      ) {
+        handleLogout();
+      }
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchStudents();
-  }, []);
+    if (token) {
+      fetchStudents();
+    }
+  }, [token]);
 
-  // Handle input changes
+  // Auth form changes
+  const handleAuthChange = (event) => {
+    setAuthForm({
+      ...authForm,
+      [event.target.name]: event.target.value
+    });
+  };
+
+  // Student form changes
   const handleChange = (event) => {
     setForm({
       ...form,
@@ -48,38 +158,28 @@ function App() {
     event.preventDefault();
     setMessage("");
 
-    const url = editingId
-      ? `${API_URL}/${editingId}`
-      : API_URL;
-
-    const method = editingId ? "PUT" : "POST";
-
     try {
-      const response = await fetch(url, {
-        method,
-        headers: {
-          "Content-Type": "application/json"
-        },
+      const endpoint = editingId
+        ? `/students/${editingId}`
+        : "/students";
+
+      const result = await apiRequest(endpoint, {
+        method: editingId ? "PUT" : "POST",
         body: JSON.stringify(form)
       });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.message);
-      }
 
       setMessage(result.message);
       setForm({ name: "", email: "", course: "", city: "" });
       setEditingId(null);
 
       await fetchStudents();
+
     } catch (error) {
       setMessage(error.message);
     }
   };
 
-  // Load student into form for editing
+  // Edit student
   const handleEdit = (student) => {
     setForm({
       name: student.name,
@@ -88,7 +188,7 @@ function App() {
       city: student.city
     });
 
-    setEditingId(student.id);
+    setEditingId(student._id);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -99,16 +199,13 @@ function App() {
     }
 
     try {
-      const response = await fetch(`${API_URL}/${id}`, {
+      const result = await apiRequest(`/students/${id}`, {
         method: "DELETE"
       });
 
-      const result = await response.json();
-
-      if (!response.ok) throw new Error(result.message);
-
       setMessage(result.message);
       await fetchStudents();
+
     } catch (error) {
       setMessage(error.message);
     }
@@ -127,21 +224,147 @@ function App() {
       .includes(search.toLowerCase())
   );
 
+  // LOGIN / REGISTER PAGE
+  if (!token) {
+    return (
+      <div className="app-wrapper min-vh-100">
+        <nav className="navbar navbar-dark bg-dark px-4">
+          <span className="navbar-brand fw-bold">
+            <i className="bi bi-mortarboard-fill me-2"></i>
+            Student Management
+          </span>
+          <span className="text-light">Cognifyz Task 6</span>
+        </nav>
+
+        <div className="container py-5">
+          <div className="row justify-content-center">
+            <div className="col-md-6 col-lg-5">
+              <div className="card shadow border-0">
+                <div className="card-body p-4 p-md-5">
+
+                  <h2 className="text-center fw-bold mb-2">
+                    {authMode === "login" ? "Welcome Back" : "Create Account"}
+                  </h2>
+
+                  <p className="text-center text-muted mb-4">
+                    {authMode === "login"
+                      ? "Login to manage student records"
+                      : "Register to get started"}
+                  </p>
+
+                  {message && (
+                    <div className="alert alert-info">
+                      {message}
+                    </div>
+                  )}
+
+                  <form onSubmit={handleAuth}>
+                    {authMode === "register" && (
+                      <div className="mb-3">
+                        <label className="form-label">Full Name</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          name="name"
+                          value={authForm.name}
+                          onChange={handleAuthChange}
+                          placeholder="Enter your name"
+                          required
+                        />
+                      </div>
+                    )}
+
+                    <div className="mb-3">
+                      <label className="form-label">Email Address</label>
+                      <input
+                        type="email"
+                        className="form-control"
+                        name="email"
+                        value={authForm.email}
+                        onChange={handleAuthChange}
+                        placeholder="Enter email address"
+                        required
+                      />
+                    </div>
+
+                    <div className="mb-3">
+                      <label className="form-label">Password</label>
+                      <input
+                        type="password"
+                        className="form-control"
+                        name="password"
+                        value={authForm.password}
+                        onChange={handleAuthChange}
+                        placeholder="Enter password"
+                        minLength="8"
+                        required
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="btn btn-primary w-100"
+                    >
+                      {authMode === "login" ? "Login" : "Register"}
+                    </button>
+                  </form>
+
+                  <p className="text-center mt-4 mb-0">
+                    {authMode === "login"
+                      ? "Don't have an account? "
+                      : "Already have an account? "}
+
+                    <button
+                      type="button"
+                      className="btn btn-link p-0"
+                      onClick={() => {
+                        setAuthMode(
+                          authMode === "login" ? "register" : "login"
+                        );
+                        setMessage("");
+                      }}
+                    >
+                      {authMode === "login" ? "Register" : "Login"}
+                    </button>
+                  </p>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // STUDENT DASHBOARD
   return (
-    <div className="app-wrapper">
+    <div className="app-wrapper min-vh-100">
       <nav className="navbar navbar-dark bg-dark px-4">
         <span className="navbar-brand fw-bold">
           <i className="bi bi-mortarboard-fill me-2"></i>
           Student Management
         </span>
-        <span className="text-light">Cognifyz Task 5</span>
+
+        <div className="d-flex align-items-center gap-3">
+          <span className="text-light">
+            Welcome, {user?.name}
+          </span>
+
+          <button
+            className="btn btn-outline-light btn-sm"
+            onClick={handleLogout}
+          >
+            Logout
+          </button>
+        </div>
       </nav>
 
       <main className="container py-5">
         <div className="text-center mb-4">
           <h1 className="fw-bold">Student Management System</h1>
           <p className="text-muted">
-            Manage student records using your REST API
+            Manage your student records securely
           </p>
         </div>
 
@@ -173,6 +396,7 @@ function App() {
                   ].map(([field, label]) => (
                     <div className="mb-3" key={field}>
                       <label className="form-label">{label}</label>
+
                       <input
                         type={field === "email" ? "email" : "text"}
                         className="form-control"
@@ -208,6 +432,7 @@ function App() {
               <div className="card-body p-4">
                 <div className="d-flex justify-content-between align-items-center mb-3">
                   <h4 className="mb-0">Student Records</h4>
+
                   <span className="badge bg-primary">
                     {students.length} Students
                   </span>
@@ -239,7 +464,7 @@ function App() {
 
                       <tbody>
                         {filteredStudents.map((student) => (
-                          <tr key={student.id}>
+                          <tr key={student._id}>
                             <td>{student.name}</td>
                             <td>{student.email}</td>
                             <td>{student.course}</td>
@@ -255,7 +480,7 @@ function App() {
 
                               <button
                                 className="btn btn-sm btn-outline-danger"
-                                onClick={() => handleDelete(student.id)}
+                                onClick={() => handleDelete(student._id)}
                                 title="Delete"
                               >
                                 <i className="bi bi-trash"></i>
