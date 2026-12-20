@@ -13,20 +13,33 @@
     <button id="logoutBtn" class="logout-btn">Logout</button>
   </nav>
 
-  <main class="container">
-    <section class="form-card dashboard-card">
-      <h1 id="welcomeMessage">Welcome!</h1>
-      <p class="subtitle">You have successfully logged in.</p>
+  
+<main class="container">
+  <section class="form-card dashboard-card">
+    <h1 id="welcomeMessage">Welcome!</h1>
+    <p class="subtitle">Your personal dashboard</p>
 
-      <div class="dashboard-info">
-        <h3>Account Information</h3>
-        <p><strong>Name:</strong> <span id="userName"></span></p>
-        <p><strong>Email:</strong> <span id="userEmail"></span></p>
-      </div>
+    <nav class="dashboard-nav">
+      <a href="#overview" data-route>Overview</a>
+      <a href="#profile" data-route>My Profile</a>
+    </nav>
 
-      <p class="success">Your dashboard is ready!</p>
+    <section id="overview" class="route-view">
+      <h2>Dashboard Overview</h2>
+      <p>You have successfully logged in.</p>
+      <p>Welcome to your Smart Register account.</p>
     </section>
-  </main>
+
+    <section id="profile" class="route-view" hidden>
+      <h2>My Profile</h2>
+      <p><strong>Name:</strong> <span id="userName"></span></p>
+      <p><strong>Email:</strong> <span id="userEmail"></span></p>
+    </section>
+
+    <p class="success">Your dashboard is ready!</p>
+  </section>
+</main>
+
 
   <script src="../js/dashboard.js"></script>
 </body>

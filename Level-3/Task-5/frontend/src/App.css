@@ -1,0 +1,56 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f4f6fb;
+  font-family: Arial, sans-serif;
+}
+
+.app-wrapper {
+  min-height: 100vh;
+}
+
+.card {
+  border-radius: 14px;
+}
+
+.table th,
+.table td {
+  white-space: nowrap;
+}
+
+.form-control {
+  padding: 11px;
+}
+
+.form-control:focus {
+  border-color: #6258e8;
+  box-shadow: 0 0 0 0.2rem rgba(98, 88, 232, 0.12);
+}
+
+.btn-primary {
+  background: #6258e8;
+  border-color: #6258e8;
+}
+
+.btn-primary:hover {
+  background: #4038bd;
+  border-color: #4038bd;
+}
+
+@media (max-width: 576px) {
+  main.container {
+    padding-top: 25px !important;
+  }
+
+  .navbar {
+    padding: 12px !important;
+  }
+
+  .navbar-brand {
+    font-size: 16px;
+  }
+}
