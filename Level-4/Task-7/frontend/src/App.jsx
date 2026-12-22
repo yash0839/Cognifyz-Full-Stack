@@ -1,5 +1,8 @@
-
 import { useEffect, useState } from "react";
+import "bootstrap/dist/css/bootstrap.min.css";
+import "bootstrap-icons/font/bootstrap-icons.css";
+import "./App.css";
+import { apiRequest } from "./api";
 
 const API_URL = "http://localhost:5000/api";
 
@@ -33,26 +36,32 @@ function App() {
   const [loading, setLoading] = useState(false);
 
   // API request helper
-  const apiRequest = async (endpoint, options = {}, authToken = token) => {
-    const response = await fetch(`${API_URL}${endpoint}`, {
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...(authToken
-          ? { Authorization: `Bearer ${authToken}` }
-          : {}),
-        ...options.headers
-      }
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(result.message || "Request failed");
-    }
-
-    return result;
+  const apiRequest = async (endpoint, options = {}, token = null) => {
+  const headers = {
+    "Content-Type": "application/json",
+    ...options.headers,
   };
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const response = await fetch(
+    `http://localhost:5000/api${endpoint}`,
+    {
+      ...options,
+      headers,
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "Request failed");
+  }
+
+  return result;
+};
 
   // Login and Register
   const handleAuth = async (event) => {
@@ -114,7 +123,7 @@ function App() {
     setLoading(true);
 
     try {
-      const result = await apiRequest("/students");
+      const result = await apiRequest("/students", {}, token);
       setStudents(result.data || []);
       setMessage("");
     } catch (error) {
@@ -154,6 +163,7 @@ function App() {
   };
 
   // Add or update student
+  // Add or update student
   const handleSubmit = async (event) => {
     event.preventDefault();
     setMessage("");
@@ -163,22 +173,37 @@ function App() {
         ? `/students/${editingId}`
         : "/students";
 
-      const result = await apiRequest(endpoint, {
-        method: editingId ? "PUT" : "POST",
-        body: JSON.stringify(form)
+      const result = await apiRequest(
+        endpoint,
+        {
+          method: editingId ? "PUT" : "POST",
+          body: JSON.stringify(form),
+        },
+        token
+      );
+
+      setMessage(
+        result.message ||
+        (editingId
+          ? "Student updated successfully"
+          : "Student added successfully")
+      );
+
+      setForm({
+        name: "",
+        email: "",
+        course: "",
+        city: "",
       });
 
-      setMessage(result.message);
-      setForm({ name: "", email: "", course: "", city: "" });
       setEditingId(null);
 
       await fetchStudents();
-
     } catch (error) {
+      console.error("Student Submit Error:", error);
       setMessage(error.message);
     }
   };
-
   // Edit student
   const handleEdit = (student) => {
     setForm({
@@ -201,12 +226,13 @@ function App() {
     try {
       const result = await apiRequest(`/students/${id}`, {
         method: "DELETE"
-      });
+      }, token);
 
-      setMessage(result.message);
+      setMessage(result.message || "Student deleted successfully");
       await fetchStudents();
 
     } catch (error) {
+      console.log("Delete Error:", error);
       setMessage(error.message);
     }
   };

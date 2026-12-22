@@ -1,33 +1,42 @@
-const studnetSchema = new mongoose.Schema(
-    {
-        name:{
-            type : String,
-            required : true,
-            trim : true
-        },
-        email: {
-            type : String,
-            required : true,
-            lowarcase : true,
-            trim : true 
-        },
-        course:{
-            type: String,
-            required: true,
-            trim: true,
-        },
-        city:{
-            type: String,
-            required: true,
-            trim: true
-        },
-        createBy:{
-            type: mongoose.Schema.types.ObjectId,
-            ref: "User",
-            required: true
-        }
+
+const mongoose = require("mongoose");
+
+const studentSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: true,
+      trim: true
     },
-    {timestramps: true}
+
+    email: {
+      type: String,
+      required: true,
+      lowercase: true,
+      trim: true
+    },
+
+    course: {
+      type: String,
+      required: true,
+      trim: true
+    },
+
+    city: {
+      type: String,
+      required: true,
+      trim: true
+    },
+
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true
+    }
+  },
+  {
+    timestamps: true
+  }
 );
 
-module.exports = mongoose.module("Studnet",studnetSchema)
+module.exports = mongoose.model("Student", studentSchema);
